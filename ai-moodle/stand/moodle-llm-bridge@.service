@@ -1,0 +1,10 @@
+[Unit]
+Description=Мост moodlelab к локальной модели на порту %i
+
+[Service]
+ExecStart=/usr/bin/socat TCP-LISTEN:%i,bind=172.24.0.1,fork,reuseaddr TCP:127.0.0.1:%i
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

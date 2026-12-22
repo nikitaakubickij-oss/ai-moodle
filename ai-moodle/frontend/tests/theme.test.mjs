@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import ts from 'typescript';
+import {readFile} from 'node:fs/promises';
+const values=new Map();
+globalThis.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+globalThis.matchMedia=()=>({matches:true});
+globalThis.document={documentElement:{dataset:{},style:{}}};
+const source=await readFile(new URL('../src/integration/theme.ts',import.meta.url),'utf8');
+const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}});
+const {initialTheme,applyTheme}=await import('data:text/javascript;base64,'+Buffer.from(outputText).toString('base64'));
+test('system dark preference is applied at startup',()=>assert.equal(document.documentElement.dataset.theme,'dark'));
+test('manual preference persists and overrides system',()=>{applyTheme('light');assert.equal(initialTheme(),'light');assert.equal(document.documentElement.style.colorScheme,'light');});
+test('blocked storage does not break theme switching',()=>{localStorage.setItem=()=>{throw new Error('blocked')};assert.doesNotThrow(()=>applyTheme('dark'));assert.equal(document.documentElement.dataset.theme,'dark');});

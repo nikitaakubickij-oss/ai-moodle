@@ -1,0 +1,16 @@
+# moodledata на отдельном томе: файлы курсов, кэши и диалоги AI-агента переживают пересоздание контейнера.
+# Том внешний (создан вручную), поэтому down -v его тоже не удаляет.
+services:
+  webserver:
+    # Свой образ поверх moodlehq: пакеты для рисунков агента входят в образ и переживают пересоздание.
+    image: moodlelab-webserver:${MOODLE_DOCKER_PHP_VERSION}-aiagent
+    build:
+      context: ../webserver-image
+      args:
+        PHP_VERSION: ${MOODLE_DOCKER_PHP_VERSION}
+    volumes:
+      - moodledata:/var/www/moodledata
+volumes:
+  moodledata:
+    name: moodlelab_moodledata
+    external: true
